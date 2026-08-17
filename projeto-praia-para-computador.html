@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#1a1a19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Projeto Praia</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%8F%96%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: dark;
+  --surface-0:#111110; --surface-1:#1a1a19; --surface-2:#232322; --surface-3:#2e2e2c;
+  --line:#3a3a37;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8d8c84;
+  --series-1:#3987e5; --series-2:#d95926; --ok:#199e70; --warn:#c98500; --bad:#e66767;
+  --safe-top: env(safe-area-inset-top,0px);
+  --safe-bot: env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--surface-0); color:var(--text-primary);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px; line-height:1.45; padding-bottom:calc(78px + var(--safe-bot));
+  overscroll-behavior-y:contain;
+}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+
+/* ---------- topo ---------- */
+header{
+  position:sticky;top:0;z-index:40;background:rgba(17,17,16,.94);
+  -webkit-backdrop-filter:saturate(160%) blur(12px);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line);
+  padding:calc(10px + var(--safe-top)) 14px 10px;
+}
+.hrow{display:flex;align-items:center;gap:10px}
+.navbtn{
+  flex:0 0 42px;height:42px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--text-secondary);font-size:20px;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer
+}
+.navbtn:active{background:var(--surface-3)}
+.navbtn[disabled]{opacity:.3}
+.dinfo{flex:1;min-width:0;text-align:center}
+.ddate{font-size:15px;font-weight:700}
+.dsub{font-size:12px;color:var(--text-muted);margin-top:1px}
+.countdown{
+  margin-top:9px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary)
+}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--series-1)}
+
+/* ---------- layout ---------- */
+main{padding:14px 14px 20px;max-width:640px;margin:0 auto}
+.tabpane{display:none;animation:fade .18s ease}
+.tabpane.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.b-forte{background:rgba(217,89,38,.18);color:#f08a5c}
+.b-leve{background:rgba(57,135,229,.18);color:#7db2f0}
+.b-dom{background:rgba(25,158,112,.18);color:#4cc79b}
+
+/* ---------- hero do dia ---------- */
+.hero{display:flex;align-items:center;gap:14px}
+.ring{flex:0 0 82px;position:relative;width:82px;height:82px}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct b{font-size:21px;line-height:1}
+.ring .pct span{font-size:9px;color:var(--text-muted);letter-spacing:.06em}
+.heroinfo{min-width:0;flex:1}
+.heroinfo .t{font-size:19px;font-weight:700;margin:5px 0 2px}
+.heroinfo .s{font-size:12.5px;color:var(--text-secondary)}
+.macros{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.macro{background:var(--surface-2);border-radius:9px;padding:5px 9px;font-size:11px;color:var(--text-secondary)}
+.macro b{color:var(--text-primary);font-size:12.5px}
+
+/* ---------- checklist ---------- */
+.item{
+  display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer
+}
+.item:last-child{border-bottom:0;padding-bottom:2px}
+.box{
+  flex:0 0 28px;width:28px;height:28px;border-radius:8px;border:2px solid var(--line);
+  background:var(--surface-2);display:flex;align-items:center;justify-content:center;
+  font-size:15px;color:transparent;transition:.14s;margin-top:1px
+}
+.item.done .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.item.done .ttl{color:var(--text-muted);text-decoration:line-through}
+.itxt{min-width:0;flex:1}
+.ttl{font-size:15px;font-weight:600;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
+.ttl small{font-weight:600;color:var(--text-muted);font-size:11.5px}
+.det{font-size:13px;color:var(--text-secondary);margin-top:3px}
+.det ul{margin:4px 0 0;padding-left:17px}
+.det li{margin:1px 0}
+.dica{font-size:12px;color:var(--text-muted);font-style:italic;margin-top:5px}
+.chev{flex:0 0 auto;color:var(--text-muted);font-size:12px;padding:2px 0 0 2px}
+
+/* ---------- água ---------- */
+.glasses{display:flex;gap:7px;flex-wrap:wrap}
+.glass{
+  flex:1 1 0;min-width:34px;height:52px;border-radius:10px;border:2px solid var(--line);
+  background:var(--surface-2);display:flex;align-items:flex-end;justify-content:center;
+  font-size:16px;padding-bottom:5px;cursor:pointer;transition:.14s
+}
+.glass.on{background:rgba(57,135,229,.24);border-color:var(--series-1)}
+.wtot{margin-top:9px;font-size:13px;color:var(--text-secondary);text-align:center}
+.wtot b{color:var(--text-primary)}
+
+
+/* ---------- lembrete de água ---------- */
+.lembra{
+  display:flex;align-items:center;gap:12px;padding:12px;border-radius:13px;margin-bottom:12px;
+  border:1px solid var(--line);background:var(--surface-2)
+}
+.lembra.atras{border-color:rgba(217,89,38,.55);background:rgba(217,89,38,.12)}
+.lembra.ok{border-color:rgba(25,158,112,.45);background:rgba(25,158,112,.1)}
+.lembra .ic{font-size:26px;line-height:1}
+.lembra .tx{flex:1;min-width:0}
+.lembra .tx b{display:block;font-size:14.5px}
+.lembra .tx span{font-size:12.5px;color:var(--text-secondary)}
+.lembra button{
+  flex:0 0 auto;border:0;border-radius:11px;padding:11px 14px;font-size:14px;font-weight:700;
+  background:var(--series-1);color:#fff;cursor:pointer
+}
+.lembra button:active{opacity:.8}
+@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.55}}
+.lembra.atras .ic{animation:pulsa 1.6s ease-in-out infinite}
+.glass{position:relative;flex-direction:column;justify-content:center;gap:2px;padding-bottom:0}
+.glass em{font-style:normal;font-size:9.5px;color:var(--text-muted);letter-spacing:-.02em}
+.glass.on em{color:var(--text-secondary)}
+.glass.due{border-color:var(--series-2);border-style:dashed}
+.sw{display:flex;align-items:center;gap:10px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);cursor:pointer}
+.sw .knob{flex:0 0 46px;width:46px;height:27px;border-radius:99px;background:var(--surface-3);position:relative;transition:.16s}
+.sw .knob:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:99px;background:var(--text-muted);transition:.16s}
+.sw.on .knob{background:var(--series-1)}
+.sw.on .knob:after{left:22px;background:#fff}
+.sw .lb{flex:1;font-size:13px;color:var(--text-secondary)}
+.avisoarm{
+  background:rgba(201,133,0,.13);border:1px solid rgba(201,133,0,.4);color:#e6c078;
+  border-radius:13px;padding:12px;margin-bottom:12px;font-size:13px
+}
+.avisoarm b{display:block;margin-bottom:4px;color:#f0d296}
+
+/* ---------- campos ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld label{display:block;font-size:11px;color:var(--text-muted);margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase}
+.fld input,.fld textarea{
+  width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;
+  padding:11px 12px;color:var(--text-primary);outline:none
+}
+.fld input:focus,.fld textarea:focus{border-color:var(--series-1)}
+.fld textarea{resize:vertical;min-height:64px;font-size:14px}
+.hint{font-size:11.5px;color:var(--text-muted);margin-top:4px}
+
+/* ---------- treino ---------- */
+.segs{display:flex;gap:7px;margin-bottom:12px}
+.seg{
+  flex:1;padding:11px 4px;border-radius:12px;border:1px solid var(--line);background:var(--surface-1);
+  text-align:center;cursor:pointer
+}
+.seg b{display:block;font-size:15px}
+.seg span{font-size:10.5px;color:var(--text-muted)}
+.seg.on{background:var(--surface-3);border-color:var(--text-muted)}
+.ex{border-bottom:1px solid var(--line);padding:12px 0}
+.ex:last-child{border-bottom:0}
+.exhead{display:flex;gap:11px;align-items:flex-start;cursor:pointer}
+.exname{flex:1;min-width:0}
+.exname b{font-size:15px;display:block}
+.exmeta{font-size:12px;color:var(--text-muted);margin-top:2px}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:5px;letter-spacing:.04em}
+.tag.pesado{background:rgba(230,103,103,.18);color:#ef9a9a}
+.tag.biset{background:rgba(201,133,0,.18);color:#e0b25e}
+.exbody{margin-top:10px;display:none}
+.ex.open .exbody{display:block}
+.loads{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.last{font-size:12px;color:var(--warn);margin-top:7px}
+.blk{background:var(--surface-2);border-radius:12px;padding:12px;margin-top:10px;font-size:13.5px;color:var(--text-secondary)}
+.blk b{color:var(--text-primary);display:block;margin-bottom:5px;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.blk ul{margin:0;padding-left:17px}
+.alerta{background:rgba(230,103,103,.11);border:1px solid rgba(230,103,103,.3);color:#f2b0b0}
+
+/* ---------- progresso ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--surface-2);border-radius:13px;padding:12px}
+.stat .k{font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:25px;font-weight:700;margin-top:3px;line-height:1.1}
+.stat .n{font-size:11.5px;color:var(--text-secondary);margin-top:2px}
+.chartwrap{position:relative;margin-top:2px}
+.chartwrap svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{
+  position:absolute;pointer-events:none;background:var(--surface-3);border:1px solid var(--line);
+  border-radius:9px;padding:6px 9px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .1s;
+  box-shadow:0 6px 18px rgba(0,0,0,.45)
+}
+.tip.on{opacity:1}
+.empty{color:var(--text-muted);font-size:13.5px;text-align:center;padding:22px 8px}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+table.tb th{text-align:right;font-size:10.5px;color:var(--text-muted);text-transform:uppercase;padding:6px 4px;font-weight:600;letter-spacing:.04em}
+table.tb th:first-child,table.tb td:first-child{text-align:left}
+table.tb td{text-align:right;padding:9px 4px;border-top:1px solid var(--line)}
+.toggle{background:none;border:0;color:var(--series-1);font-size:12.5px;padding:6px 0;cursor:pointer}
+
+/* ---------- guia ---------- */
+.acc{border:1px solid var(--line);border-radius:14px;margin-bottom:9px;overflow:hidden;background:var(--surface-1)}
+.acc>button{
+  width:100%;text-align:left;background:none;border:0;padding:14px;font-size:15px;font-weight:600;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer
+}
+.acc>div{display:none;padding:0 14px 14px;font-size:13.5px;color:var(--text-secondary)}
+.acc.open>div{display:block}
+.acc ul{margin:0;padding-left:18px}
+.acc li{margin:6px 0}
+
+/* ---------- nav inferior ---------- */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(17,17,16,.96);
+  -webkit-backdrop-filter:saturate(160%) blur(12px);backdrop-filter:saturate(160%) blur(12px);border-top:1px solid var(--line);
+  display:flex;padding:6px 4px calc(6px + var(--safe-bot))
+}
+nav button{
+  flex:1;background:none;border:0;padding:7px 2px;display:flex;flex-direction:column;align-items:center;
+  gap:3px;color:var(--text-muted);font-size:10.5px;cursor:pointer;border-radius:11px
+}
+nav button i{font-style:normal;font-size:21px;line-height:1}
+nav button.on{color:var(--series-1)}
+.fabrow{display:flex;gap:9px;margin-top:4px}
+.fabrow button{
+  flex:1;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);
+  color:var(--text-secondary);font-size:13px;cursor:pointer
+}
+.saved{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--safe-bot));z-index:60;
+  background:var(--ok);color:#fff;padding:9px 17px;border-radius:99px;font-size:13px;font-weight:600;
+  opacity:0;transition:opacity .2s;pointer-events:none
+}
+.saved.on{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <button class="navbtn" id="prev" aria-label="Dia anterior">‹</button>
+    <div class="dinfo">
+      <div class="ddate" id="hdate">—</div>
+      <div class="dsub" id="hsub">—</div>
+    </div>
+    <button class="navbtn" id="next" aria-label="Próximo dia">›</button>
+  </div>
+  <div class="countdown">
+    <span id="cdl">—</span>
+    <div class="bar"><i id="cdbar" style="width:0%"></i></div>
+    <span id="cdr">—</span>
+  </div>
+</header>
+
+<div id="semjs" style="margin:16px;padding:16px;border:1px solid #3a3a37;border-radius:14px;background:#1a1a19">
+  <b style="font-size:15px">Se você está lendo só este aviso…</b>
+  <p style="font-size:13.5px;color:#c3c2b7;line-height:1.5">
+    o app não conseguiu iniciar neste navegador. Isso costuma acontecer quando o arquivo é aberto
+    dentro de outro aplicativo (WhatsApp, Gmail, visualizador de arquivos) em vez do navegador.
+    Salve o arquivo no celular e abra pelo <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android).
+  </p>
+  <p id="errmsg" style="font-size:12px;color:#e66767;font-family:monospace;word-break:break-word"></p>
+</div>
+<noscript><div style="margin:16px;padding:16px;border-radius:14px;background:#3a2a10;color:#f0d296;font-size:14px">
+  O JavaScript está desativado neste navegador. Ative-o nas configurações para o app funcionar.
+</div></noscript>
+<main>
+  <section class="tabpane on" id="t-hoje"></section>
+  <section class="tabpane" id="t-treino"></section>
+  <section class="tabpane" id="t-prog"></section>
+  <section class="tabpane" id="t-guia"></section>
+</main>
+
+<nav>
+  <button data-tab="hoje" class="on"><i>☀️</i>Hoje</button>
+  <button data-tab="treino"><i>💪</i>Treino</button>
+  <button data-tab="prog"><i>📈</i>Progresso</button>
+  <button data-tab="guia"><i>📖</i>Guia</button>
+</nav>
+
+<div class="saved" id="toast">salvo</div>
+
+<script>
+/* Conteúdo do plano — extraído da planilha Plano Praia 25 Dias */
+const PLANO = {
+  inicio: "2026-08-17",
+  fim: "2026-09-10",
+  peso_inicial: 60.0,
+  altura: 1.63,
+
+  tiposDia: {
+    FORTE: { nome: "Dia Forte", kcal: 1724, prot: 154, carb: 180, gord: 45,
+             sub: "Crossfit de manhã + musculação à tarde", cor: "forte" },
+    LEVE:  { nome: "Dia Leve", kcal: 1585, prot: 145, carb: 139, gord: 50,
+             sub: "Um treino só — natação ou Crossfit", cor: "leve" },
+    DOM:   { nome: "Domingo", kcal: 1481, prot: 124, carb: 152, gord: 44,
+             sub: "Descanso — só caminhada leve", cor: "dom" }
+  },
+
+  refeicoes: {
+    FORTE: [
+      { id: "f1", h: "6h15", nome: "Pré-treino", kcal: 107,
+        itens: ["1 fatia de pão integral", "½ col (sopa) de pasta de amendoim", "Café preto"],
+        dica: "Leve de propósito — Crossfit em 1h45." },
+      { id: "f2", h: "9h", nome: "Café pós-Crossfit", kcal: 460,
+        itens: ["2 ovos inteiros + 3 claras mexidos", "4 col (sopa) de cuscuz", "60 g de banana da terra", "Café com 150 ml de leite desnatado"],
+        dica: "A refeição mais importante do dia: repõe o Crossfit e alimenta a musculação da tarde." },
+      { id: "f3", h: "12h30", nome: "Almoço", kcal: 496,
+        itens: ["130 g de frango grelhado (ou peixe/patinho)", "4 col (sopa) de arroz integral", "½ concha de feijão", "Salada à vontade", "1 col (sopa) de azeite"],
+        dica: "Salada ilimitada. O azeite é medido — 1 colher rasa." },
+      { id: "f4", h: "16h", nome: "Pré-musculação", kcal: 255,
+        itens: ["1 dose de whey (30 g) na água", "1 banana média", "1 fatia de pão integral"],
+        dica: "60-90 min antes de subir. É o que garante treinar forte às 17h." },
+      { id: "f5", h: "20h30", nome: "Jantar pós-treino", kcal: 406,
+        itens: ["120 g de frango (ou peixe)", "130 g de batata doce", "Legumes cozidos à vontade", "½ col (sopa) de azeite"],
+        dica: "Carboidrato à noite não engorda — repõe o glicogênio e melhora o sono." }
+    ],
+    LEVE: [
+      { id: "l1", h: "6h15", nome: "Pré-treino", kcal: 107,
+        itens: ["1 fatia de pão integral", "½ col (sopa) de pasta de amendoim", "Café preto"],
+        dica: "Funciona bem antes da natação também." },
+      { id: "l2", h: "9h", nome: "Café pós-treino", kcal: 385,
+        itens: ["2 ovos inteiros + 3 claras mexidos", "4 col (sopa) de cuscuz", "Café com 150 ml de leite desnatado"],
+        dica: "Sem a banana da terra — hoje é um treino só." },
+      { id: "l3", h: "12h30", nome: "Almoço", kcal: 466,
+        itens: ["130 g de frango grelhado (ou peixe/patinho)", "3 col (sopa) de arroz integral", "½ concha de feijão", "Salada à vontade", "1 col (sopa) de azeite"],
+        dica: "Uma colher de arroz a menos que no dia forte." },
+      { id: "l4", h: "16h", nome: "Lanche", kcal: 190,
+        itens: ["1 pote de iogurte grego zero (130 g)", "100 g de frutas vermelhas", "2 castanhas do Pará"],
+        dica: "Duas castanhas — duas mesmo. Cobre o selênio do dia." },
+      { id: "l5", h: "20h", nome: "Jantar", kcal: 437,
+        itens: ["130 g de frango (ou peixe)", "100 g de batata doce", "Legumes cozidos à vontade", "Salada", "½ col (sopa) de azeite"],
+        dica: "Metade do prato de vegetais: volume alto, caloria baixa." }
+    ],
+    DOM: [
+      { id: "d1", h: "8h30", nome: "Café", kcal: 475,
+        itens: ["3 ovos inteiros + 2 claras mexidos", "3 col (sopa) de cuscuz", "1 fruta", "Café com 150 ml de leite desnatado"],
+        dica: "Sem pressa. Único dia com café completo logo cedo." },
+      { id: "d2", h: "13h", nome: "Almoço", kcal: 431,
+        itens: ["120 g de patinho ou carne magra", "3 col (sopa) de arroz integral", "½ concha de feijão", "Salada completa", "1 col (sopa) de azeite"],
+        dica: "O almoço de carne vermelha da semana. Máximo 2x por semana pelo LDL." },
+      { id: "d3", h: "17h", nome: "Lanche", kcal: 226,
+        itens: ["1 pote de iogurte grego zero (130 g)", "1 fruta", "20 g de aveia"],
+        dica: "A aveia tem betaglucana, que ajuda a baixar o LDL." },
+      { id: "d4", h: "20h30", nome: "Jantar", kcal: 349,
+        itens: ["150 g de peixe (tilápia, salmão ou sardinha)", "80 g de batata doce", "Legumes", "Salada", "½ col (sopa) de azeite"],
+        dica: "⭐ Priorize salmão ou sardinha: vitamina D e ômega-3." }
+    ]
+  },
+
+  agua: {
+    copos: 8, ml: 375,
+    horarios: ["06:00", "08:00", "10:00", "12:30", "15:00", "17:00", "19:00", "21:00"],
+    rotulos: ["ao acordar", "pós-treino", "meio da manhã", "almoço", "à tarde", "pré-treino", "jantar", "à noite"]
+  },
+
+  suplementos: [
+    { id: "d3", nome: "Vitamina D3", dose: "2.000–4.000 UI", quando: "no almoço, com gordura" },
+    { id: "cre", nome: "Creatina", dose: "3–5 g", quando: "qualquer horário" },
+    { id: "om3", nome: "Ômega-3", dose: "2 g EPA+DHA", quando: "com as refeições" },
+    { id: "mag", nome: "Magnésio", dose: "200–300 mg", quando: "antes de dormir" }
+  ],
+
+  treinos: {
+    A: {
+      nome: "Treino A", sub: "Perna Posterior + Glúteo + Bíceps", dia: "Segunda", cor: "#9085e9",
+      exercicios: [
+        { id: "a1", nome: "Stiff (Terra Romeno)", s: "4", r: "8-10", tag: "PESADO", nota: "Carga intocável. Excêntrico de 3 s, coluna neutra." },
+        { id: "a2", nome: "Elevação Pélvica (Hip Thrust)", s: "4", r: "8-10", tag: "PESADO", nota: "Carga intocável. Pausa de 1 s no topo." },
+        { id: "a3", nome: "Leg Curl", s: "3", r: "12-15", tag: "BI-SET com A4", nota: "Emenda direto no Agachamento Sumô." },
+        { id: "a4", nome: "Agachamento Sumô", s: "3", r: "12-15", tag: "BI-SET com A3", nota: "Descanse 60 s e volte para o A3." },
+        { id: "a5", nome: "Cadeira Abdutora", s: "3", r: "15-20", tag: "BI-SET com A6", nota: "Sem balanço, tronco levemente à frente." },
+        { id: "a6", nome: "Coice na Polia / 4 Apoios", s: "3", r: "15 cada", tag: "BI-SET com A5", nota: "Sem arquear a lombar. 45 s após o par." },
+        { id: "a7", nome: "Rosca Direta com Barra", s: "3", r: "10-12", tag: "BI-SET com A8", nota: "Cotovelo travado, excêntrico de 3 s." },
+        { id: "a8", nome: "Rosca Martelo", s: "3", r: "12-15", tag: "BI-SET com A7", nota: "Pegada neutra, sem balançar. 60 s após o par." }
+      ],
+      core: ["Prancha Lateral — 2 × 30-40 s cada lado", "Dead Bug — 2 × 12 cada lado", "Elevação de Pernas — 2 × 12-15"],
+      finisher: "15 agachamentos · 10 swings com kettlebell · 20 passadas · 30 s de caminhada rápida — voltas em 6 min (8 min na semana 3)",
+      alerta: "Se o WOD da manhã teve muito agachamento ou deadlift, tire o A4 e reduza 10% no Stiff."
+    },
+    B: {
+      nome: "Treino B", sub: "Peito + Ombro + Tríceps", dia: "Quarta", cor: "#3987e5",
+      exercicios: [
+        { id: "b1", nome: "Supino Inclinado com Halteres", s: "4", r: "8-10", tag: "PESADO", nota: "Carga intocável. Banco a 30-45°, descida em 3 s." },
+        { id: "b2", nome: "Desenvolvimento Militar", s: "4", r: "8-10", tag: "PESADO", nota: "Carga intocável. Sentado, sem arquear a lombar." },
+        { id: "b3", nome: "Crucifixo Inclinado", s: "3", r: "12-15", tag: "BI-SET com B4", nota: "Aqui é sensação, não carga." },
+        { id: "b4", nome: "Elevação Lateral", s: "3", r: "15-20", tag: "BI-SET com B3", nota: "Pausa no topo, sem impulso. 60 s após o par." },
+        { id: "b5", nome: "Elevação Frontal Alternada", s: "3", r: "12-15", tag: "BI-SET com B6", nota: "Polegar para cima, sem momentum." },
+        { id: "b6", nome: "Manguito Rotador Externo", s: "3", r: "15-20", tag: "BI-SET com B5", nota: "Preventivo — não pule. Protege o ombro no Crossfit." },
+        { id: "b7", nome: "Tríceps Testa", s: "3", r: "10-12", tag: "BI-SET com B8", nota: "Cotovelos fixos apontando ao teto." },
+        { id: "b8", nome: "Tríceps Corda na Polia", s: "3", r: "15-20", tag: "BI-SET com B7", nota: "Abre a corda na extensão final. 60 s após o par." }
+      ],
+      core: ["Prancha — 2 × 45-60 s", "Mountain Climber lento — 2 × 20 cada lado", "Abdominal Bicicleta — 2 × 20 cada lado"],
+      finisher: "10 flexões · 15 remadas com halter · 20 polichinelos · 30 s de prancha — voltas em 6 min (8 min na semana 3)",
+      alerta: "Se o Crossfit teve muito push-up, HSPU ou thruster, corte o B5 e uma série do B1."
+    },
+    C: {
+      nome: "Treino C", sub: "Costas + Panturrilha + Core", dia: "Sexta", cor: "#199e70",
+      exercicios: [
+        { id: "c1", nome: "Remada Curvada com Barra", s: "4", r: "8-10", tag: "PESADO", nota: "Carga intocável. Tronco a 45°, escápula retraída." },
+        { id: "c2", nome: "Pulldown / Puxada Frente", s: "4", r: "10-12", tag: "PESADO", nota: "Puxa até o queixo, sobe controlado em 3 s." },
+        { id: "c3", nome: "Remada Unilateral com Halter", s: "3", r: "12 cada", tag: "BI-SET com C4", nota: "Coluna paralela ao chão, puxa com o cotovelo." },
+        { id: "c4", nome: "Remada Baixa na Polia", s: "3", r: "15", tag: "BI-SET com C3", nota: "Pausa na contração. 60 s após o par." },
+        { id: "c5", nome: "Crucifixo Inverso", s: "3", r: "15-20", tag: "BI-SET com C6", nota: "Sem usar o trapézio." },
+        { id: "c6", nome: "Face Pull", s: "3", r: "15-20", tag: "BI-SET com C5", nota: "Cotovelos altos. Preventivo de ombro." },
+        { id: "c7", nome: "Panturrilha em Pé", s: "4", r: "15-20", tag: "BI-SET com C8", nota: "Amplitude total, pausa de 1 s no topo." },
+        { id: "c8", nome: "Panturrilha Sentada", s: "3", r: "20-25", tag: "BI-SET com C7", nota: "Joelho a 90° — pega o sóleo. 45 s após o par." }
+      ],
+      core: ["Ab Wheel — 3 × 8-12", "Prancha com toque no ombro — 2 × 20 toques", "Abdominal Canivete — 2 × 12-15"],
+      finisher: "15 swings · 10 remadas com halter cada braço · 15 elevações de quadril · 40 s de corda — voltas em 6 min (8 min na semana 3)",
+      alerta: "Se a lombar estiver pesada do Crossfit, troque a Remada Curvada pela Remada Cavalinho ou Sentada."
+    }
+  },
+
+  agenda: {
+    1: { manha: "Crossfit 8h-9h", musc: "A", cam: 0 },
+    2: { manha: "Natação 7h", musc: null, cam: 40 },
+    3: { manha: "Crossfit 8h-9h", musc: "B", cam: 0 },
+    4: { manha: "Natação 7h", musc: null, cam: 40 },
+    5: { manha: "Crossfit 8h-9h", musc: "C", cam: 0 },
+    6: { manha: "Crossfit 8h-9h", musc: null, cam: 55 },
+    0: { manha: "Descanso", musc: null, cam: 30 }
+  },
+
+  fases: [
+    { n: 1, nome: "Arranque", ini: "2026-08-17", fim: "2026-08-23",
+      foco: "Acertar horários e porções. Cargas iguais, descanso do isolamento em 45-60 s.",
+      passos: 8000, esperado: "Cai 1 a 1,5 kg — boa parte água. Não se empolgue." },
+    { n: 2, nome: "Intensificação", ini: "2026-08-24", fim: "2026-08-30",
+      foco: "Sobe 2,5 kg nos compostos se a técnica permitir. Finisher de 6 min em todo treino.",
+      passos: 9000, esperado: "0,4 a 0,7 kg na semana. Cintura -1 a -2 cm." },
+    { n: 3, nome: "Pico", ini: "2026-08-31", fim: "2026-09-06",
+      foco: "Semana mais densa. Finisher de 8 min. Compostos seguem pesados.",
+      passos: 10000, esperado: "0,4 a 0,7 kg. A roupa fica claramente mais folgada." },
+    { n: 4, nome: "Reta final 🏖️", ini: "2026-09-07", fim: "2026-09-10",
+      foco: "Metade das séries, carga mantida. Sem finisher, sem falha. Sódio no mínimo.",
+      passos: 8000, esperado: "Chegar desinchada e cheia — não murcha." }
+  ],
+
+  guia: [
+    { t: "🚩 As 6 regras que decidem o resultado", itens: [
+      "Proteína em toda refeição — meta de ~145 g por dia.",
+      "3 litros de água por dia. Prioridade pelos seus exames renais (creatinina 0,98 / eTFG 77).",
+      "Dormir 7-8 h. Cortisol alto acumula gordura justamente no abdômen.",
+      "Sem álcool até 10/set. É o item de maior retorno da lista.",
+      "Ultraprocessado e sódio no mínimo — são eles que estufam a barriga.",
+      "Sem pular refeição. Furar refeição vira fome descontrolada à noite."
+    ]},
+    { t: "🥗 O que é livre, o que fica fora", itens: [
+      "LIVRE: alface, rúcula, agrião, espinafre, couve, pepino, tomate, cenoura, rabanete, pimentão, chuchu, abobrinha, brócolis, couve-flor, vagem.",
+      "LIVRE: água, café e chá sem açúcar, água com limão, temperos naturais.",
+      "FORA: álcool, refrigerante, suco de caixinha, fritura, doce, biscoito, embutido, molho pronto, salgadinho, pão branco, fast food."
+    ]},
+    { t: "🔄 Trocas de proteína", itens: [
+      "130 g de frango = 150 g de peixe branco = 120 g de patinho = 100 g de salmão = 1 lata de sardinha = 1 lata de atum + 1 ovo = 3 ovos + 2 claras.",
+      "Salmão ou sardinha 2x por semana — são sua melhor fonte de vitamina D.",
+      "Carne vermelha no máximo 2x por semana, por causa do LDL 135."
+    ]},
+    { t: "🔄 Trocas de carboidrato", itens: [
+      "4 col de arroz integral = 3 col de arroz branco = 3 col de quinoa = 70 g de macarrão integral cozido.",
+      "130 g de batata doce = 100 g de mandioca = 150 g de batata inglesa = 130 g de inhame ou baroa.",
+      "4 col de cuscuz = 30 g de goma de tapioca = 40 g de aveia."
+    ]},
+    { t: "🚶 Caminhada e passos", itens: [
+      "Ter e Qui: 40 min depois da natação ou à noite. Sáb: 50-60 min. Dom: 30 min leve.",
+      "Ritmo em que você consegue conversar sem ofegar.",
+      "Meta de passos: 8.000 na semana 1, 9.000 na 2, 10.000 na 3, 8.000 na reta final.",
+      "Não adicione HIIT nem corrida intensa: você já treina 6 dias por semana."
+    ]},
+    { t: "📉 E se o peso travar?", itens: [
+      "3-4 dias parado é normal — água, ciclo e intestino mascaram a perda.",
+      "7 dias com a média igual: tire ~150 kcal (o pão do pré-treino e 1 col de arroz) e some 10 min de caminhada.",
+      "Perdeu mais de 1 kg por semana? Acrescente comida — perda rápida demais vem de músculo.",
+      "Semana pré-menstrual retém 1-2 kg de água. Não corte calorias por causa disso."
+    ]},
+    { t: "🏖️ Os últimos 3 dias", itens: [
+      "NÃO corte água — o corpo reage retendo mais. Mantenha os 3 litros.",
+      "NÃO faça jejum no dia 10: músculo sem glicogênio fica menor e mais flácido.",
+      "NÃO treine abdominal até não aguentar na véspera — inflama e incha a região.",
+      "Nada de laxante ou diurético, principalmente com a sua eTFG em 77.",
+      "Vegetais cozidos em vez de crus nos dias 9 e 10 se você costuma estufar."
+    ]},
+    { t: "⚠️ Aviso", itens: [
+      "Este app organiza o plano — não substitui nutricionista nem médico.",
+      "Seus exames são de março de 2025. Vale refazer vitamina D, perfil lipídico e função renal.",
+      "Tontura, queda forte de rendimento, insônia ou irritabilidade constante: aumente as calorias e procure orientação."
+    ]}
+  ]
+};
+
+</script>
+<script>
+/* ============ armazenamento ============ */
+const KEY = "projeto-praia-2026";
+let MEM = null;
+let STORAGE_OK = true;
+(function testaStorage() {
+  try {
+    localStorage.setItem("__t", "1");
+    localStorage.removeItem("__t");
+    STORAGE_OK = true;
+  } catch (e) { STORAGE_OK = false; }
+})();
+function carregar() {
+  if (MEM) return MEM;
+  try {
+    const raw = localStorage.getItem(KEY);
+    MEM = raw ? JSON.parse(raw) : { dias: {} };
+  } catch (e) { MEM = { dias: {} }; }
+  if (!MEM.dias) MEM.dias = {};
+  return MEM;
+}
+let toastT = null;
+function salvar(silencioso) {
+  try { localStorage.setItem(KEY, JSON.stringify(MEM)); } catch (e) {}
+  if (!silencioso) {
+    const el = document.getElementById("toast");
+    el.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove("on"), 900);
+  }
+}
+function dia(iso) {
+  const d = carregar().dias;
+  if (!d[iso]) d[iso] = { ref: {}, agua: 0, sup: {}, treino: {}, tr: {} };
+  const x = d[iso];
+  x.ref = x.ref || {}; x.sup = x.sup || {}; x.treino = x.treino || {}; x.tr = x.tr || {};
+  if (typeof x.agua !== "number") x.agua = 0;
+  return x;
+}
+
+/* ============ datas ============ */
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const SEMANA = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+function iso(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function deIso(s) { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function difDias(a, b) { return Math.round((deIso(b) - deIso(a)) / 86400000); }
+function tipoDia(d) { const w = d.getDay(); return w === 0 ? "DOM" : (w === 1 || w === 3 || w === 5) ? "FORTE" : "LEVE"; }
+function faseDe(isoStr) {
+  for (const f of PLANO.fases) if (isoStr >= f.ini && isoStr <= f.fim) return f;
+  return isoStr < PLANO.inicio ? PLANO.fases[0] : PLANO.fases[PLANO.fases.length - 1];
+}
+const HOJE_REAL = iso(new Date());
+let atual = (HOJE_REAL < PLANO.inicio) ? PLANO.inicio : (HOJE_REAL > PLANO.fim ? PLANO.fim : HOJE_REAL);
+let treinoSel = null;
+
+/* ============ helpers ============ */
+const $ = (s, r) => (r || document).querySelector(s);
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function num(v) { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : null; }
+
+/* ============ cabeçalho ============ */
+function pintaHeader() {
+  const d = deIso(atual);
+  const rot = SEMANA[d.getDay()] + ", " + d.getDate() + " de " + MESES[d.getMonth()];
+  $("#hdate").textContent = rot.charAt(0).toUpperCase() + rot.slice(1);
+  const f = faseDe(atual);
+  const marca = atual === HOJE_REAL ? "hoje · " : "";
+  $("#hsub").textContent = marca + "semana " + f.n + " — " + f.nome;
+  const total = difDias(PLANO.inicio, PLANO.fim);
+  const feito = Math.max(0, Math.min(total, difDias(PLANO.inicio, atual)));
+  const faltam = Math.max(0, difDias(HOJE_REAL, PLANO.fim));
+  $("#cdl").textContent = "dia " + (feito + 1) + " de " + (total + 1);
+  $("#cdbar").style.width = (feito / total * 100) + "%";
+  $("#cdr").textContent = faltam === 0 ? "é hoje! 🏖️" : "faltam " + faltam + " dias 🏖️";
+  $("#prev").disabled = atual <= PLANO.inicio;
+  $("#next").disabled = atual >= PLANO.fim;
+}
+
+/* ============ aba HOJE ============ */
+function pintaHoje() {
+  const box = $("#t-hoje"); box.innerHTML = "";
+  const d = deIso(atual), t = tipoDia(d), info = PLANO.tiposDia[t];
+  const refs = PLANO.refeicoes[t], reg = dia(atual), ag = PLANO.agenda[d.getDay()], f = faseDe(atual);
+
+  /* --- progresso do dia --- */
+  const totalTarefas = refs.length + 1 + (ag.musc ? 1 : 0) + 1 + (ag.cam ? 1 : 0) + PLANO.suplementos.length;
+  let feitas = refs.filter(r => reg.ref[r.id]).length
+    + (reg.agua >= 8 ? 1 : 0) + (reg.treino.musc ? 1 : 0) + (reg.treino.manha ? 1 : 0)
+    + (reg.treino.cam ? 1 : 0) + PLANO.suplementos.filter(s => reg.sup[s.id]).length;
+  if (!ag.musc) feitas -= reg.treino.musc ? 1 : 0;
+  if (!ag.cam) feitas -= reg.treino.cam ? 1 : 0;
+  const pct = Math.round(Math.max(0, feitas) / totalTarefas * 100);
+
+  /* --- lembrete de água, no topo --- */
+  const ehHoje = atual === HOJE_REAL;
+  const devidos = ehHoje ? coposDevidos() : 0;
+  if (ehHoje) box.appendChild(bannerAgua(reg, devidos));
+
+  if (!STORAGE_OK) {
+    box.appendChild(el("div", "avisoarm",
+      "<b>⚠️ Este navegador não está guardando os dados</b>O app funciona, mas o que você marcar some ao fechar. " +
+      "Acontece quando o arquivo é aberto dentro de outro aplicativo. Salve o arquivo no celular e abra pelo Safari ou Chrome."));
+  }
+
+  const hero = el("div", "card");
+  const R = 36, C = 2 * Math.PI * R;
+  hero.innerHTML =
+    '<div class="hero"><div class="ring"><svg width="82" height="82" viewBox="0 0 82 82">' +
+      '<circle cx="41" cy="41" r="' + R + '" fill="none" stroke="var(--surface-3)" stroke-width="7"/>' +
+      '<circle cx="41" cy="41" r="' + R + '" fill="none" stroke="var(--ok)" stroke-width="7" stroke-linecap="round" ' +
+      'stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - pct / 100)) + '"/></svg>' +
+      '<div class="pct"><b>' + pct + '%</b><span>DO DIA</span></div></div>' +
+    '<div class="heroinfo"><span class="badge b-' + info.cor + '">' + info.nome.toUpperCase() + '</span>' +
+      '<div class="t">' + info.kcal.toLocaleString("pt-BR") + ' kcal</div>' +
+      '<div class="s">' + esc(info.sub) + '</div>' +
+      '<div class="macros"><div class="macro">Prot <b>' + info.prot + ' g</b></div>' +
+      '<div class="macro">Carb <b>' + info.carb + ' g</b></div>' +
+      '<div class="macro">Gord <b>' + info.gord + ' g</b></div></div></div></div>';
+  box.appendChild(hero);
+
+  /* --- treino do dia --- */
+  const ct = el("div", "card");
+  ct.appendChild(el("h2", null, "Treino de hoje"));
+  ct.appendChild(linhaCheck(reg.treino, "manha", ag.manha, d.getDay() === 0 ? "Domingo é sagrado — descanso de verdade" : "Sua sessão da manhã", null));
+  if (ag.musc) {
+    const tr = PLANO.treinos[ag.musc];
+    const it = linhaCheck(reg.treino, "musc", tr.nome + " — " + tr.sub, "17h-19h · toque em Treino para registrar as cargas", null);
+    ct.appendChild(it);
+  }
+  if (ag.cam) ct.appendChild(linhaCheck(reg.treino, "cam", "Caminhada de " + ag.cam + " min", "Ritmo de conversa. Sem ofegar.", null));
+  box.appendChild(ct);
+
+  /* --- refeições --- */
+  const cr = el("div", "card");
+  cr.appendChild(el("h2", null, "Refeições · " + refs.reduce((a, r) => a + r.kcal, 0).toLocaleString("pt-BR") + " kcal"));
+  refs.forEach(r => {
+    const it = el("div", "item" + (reg.ref[r.id] ? " done" : ""));
+    it.innerHTML =
+      '<div class="box">✓</div><div class="itxt"><div class="ttl">' + esc(r.nome) + ' <small>' + r.h + ' · ' + r.kcal + ' kcal</small></div>' +
+      '<div class="det"><ul>' + r.itens.map(i => "<li>" + esc(i) + "</li>").join("") + '</ul>' +
+      '<div class="dica">' + esc(r.dica) + '</div></div></div>';
+    it.addEventListener("click", () => {
+      reg.ref[r.id] = !reg.ref[r.id]; salvar(); pintaHoje();
+    });
+    cr.appendChild(it);
+  });
+  box.appendChild(cr);
+
+  /* --- água --- */
+  const A = PLANO.agua;
+  const ca = el("div", "card");
+  ca.appendChild(el("h2", null, "Água · meta 3 litros"));
+
+  const gl = el("div", "glasses");
+  for (let i = 1; i <= A.copos; i++) {
+    const devido = ehHoje && i === devidos && reg.agua < i;
+    const g = el("div", "glass" + (reg.agua >= i ? " on" : "") + (devido ? " due" : ""),
+      (reg.agua >= i ? "💧" : "") + "<em>" + A.horarios[i - 1] + "</em>");
+    g.addEventListener("click", () => { reg.agua = (reg.agua === i) ? i - 1 : i; salvar(); pintaHoje(); });
+    gl.appendChild(g);
+  }
+  ca.appendChild(gl);
+  ca.appendChild(el("div", "wtot", "<b>" + (reg.agua * A.ml / 1000).toFixed(2).replace(".", ",") + " L</b> de 3 L &nbsp;·&nbsp; cada copo = " + A.ml + " ml"));
+
+  const sw = el("div", "sw" + (avisoLigado() ? " on" : ""));
+  sw.innerHTML = '<div class="knob"></div><div class="lb">Me avisar de hora em hora <b style="color:var(--text-primary)">enquanto o app estiver aberto</b></div>';
+  sw.addEventListener("click", ligaAviso);
+  ca.appendChild(sw);
+  ca.appendChild(el("div", "hint", "Com o app fechado o celular não toca — para isso, programe alarmes no relógio nos horários acima."));
+  box.appendChild(ca);
+
+  /* --- suplementos --- */
+  const cs = el("div", "card");
+  cs.appendChild(el("h2", null, "Suplementos"));
+  PLANO.suplementos.forEach(s => {
+    cs.appendChild(linhaCheck(reg.sup, s.id, s.nome, s.dose + " · " + s.quando, null));
+  });
+  box.appendChild(cs);
+
+  /* --- números --- */
+  const cn = el("div", "card");
+  cn.appendChild(el("h2", null, "Números do dia"));
+  const g2 = el("div", "grid2");
+  g2.appendChild(campo(reg, "peso", "Peso (kg)", "60,0", "decimal"));
+  g2.appendChild(campo(reg, "cintura", "Cintura (cm)", "78,0", "decimal"));
+  g2.appendChild(campo(reg, "passos", "Passos", String(f.passos), "numeric"));
+  g2.appendChild(campo(reg, "sono", "Sono (h)", "7,5", "decimal"));
+  cn.appendChild(g2);
+  cn.appendChild(el("div", "hint", d.getDay() === 1
+    ? "📏 Hoje é segunda: meça a cintura na altura do umbigo, em jejum, sem apertar a fita."
+    : "Peso: de manhã, em jejum, depois do banheiro, mesma roupa. A cintura é medida às segundas."));
+  const obs = el("div", "fld");
+  obs.style.marginTop = "10px";
+  obs.innerHTML = '<label>Como me senti</label><textarea placeholder="energia, fome, sono, treino…"></textarea>';
+  const ta = $("textarea", obs);
+  ta.value = reg.obs || "";
+  ta.addEventListener("input", () => { reg.obs = ta.value; salvar(true); });
+  ta.addEventListener("blur", () => salvar());
+  cn.appendChild(obs);
+  box.appendChild(cn);
+
+  /* --- foco da semana --- */
+  const cf = el("div", "card");
+  cf.innerHTML = '<h2>Semana ' + f.n + " — " + esc(f.nome) + '</h2>' +
+    '<div class="det" style="font-size:14px">' + esc(f.foco) + '</div>' +
+    '<div class="blk" style="margin-top:10px"><b>O que esperar</b>' + esc(f.esperado) +
+    '<br><br><b>Meta de passos</b>' + f.passos.toLocaleString("pt-BR") + ' por dia</div>';
+  box.appendChild(cf);
+}
+
+function bannerAgua(reg, devidos) {
+  const A = PLANO.agua, atraso = devidos - reg.agua;
+  const cheio = reg.agua >= A.copos;
+  const lem = el("div", "lembra " + (cheio || atraso <= 0 ? "ok" : "atras"));
+  let ic, tit, sub, btn = true;
+  if (cheio) {
+    ic = "🎉"; tit = "3 litros completos!";
+    sub = "Meta do dia batida — isso conta para a cintura e para os rins."; btn = false;
+  } else if (atraso >= 2) {
+    ic = "🚨"; tit = "Você está " + atraso + " copos atrás";
+    sub = "Já era para ter bebido " + devidos + " até agora. Um agora e outro daqui a pouco — não tudo de uma vez.";
+  } else if (atraso === 1) {
+    ic = "💧"; tit = "Hora do copo " + devidos;
+    sub = A.horarios[devidos - 1] + " · " + A.rotulos[devidos - 1] + ". São 375 ml.";
+  } else {
+    const prox = Math.min(reg.agua, A.copos - 1);
+    ic = "✅"; tit = "Em dia com a água · " + (reg.agua * A.ml / 1000).toFixed(2).replace(".", ",") + " L";
+    sub = "Próximo copo às " + A.horarios[prox] + " · " + A.rotulos[prox] + ".";
+  }
+  lem.innerHTML = '<div class="ic">' + ic + '</div><div class="tx"><b>' + esc(tit) + '</b><span>' + esc(sub) + '</span></div>';
+  if (btn) {
+    const bt = el("button", null, "+1 copo");
+    bt.addEventListener("click", () => { reg.agua = Math.min(A.copos, reg.agua + 1); salvar(); pintaHoje(); });
+    lem.appendChild(bt);
+  }
+  return lem;
+}
+
+/* quantos copos já deveriam ter sido bebidos a esta hora */
+function coposDevidos() {
+  const ag = new Date();
+  const min = ag.getHours() * 60 + ag.getMinutes();
+  let n = 0;
+  PLANO.agua.horarios.forEach(h => {
+    const p = h.split(":");
+    if (min >= (+p[0]) * 60 + (+p[1])) n++;
+  });
+  return n;
+}
+/* aviso dentro do app (só funciona com o app aberto) */
+let AVISO = null;
+function avisoLigado() { return !!(carregar().aviso); }
+function ligaAviso() {
+  const m = carregar();
+  m.aviso = !m.aviso;
+  salvar();
+  if (m.aviso && typeof Notification !== "undefined" && Notification.permission === "default") {
+    try { Notification.requestPermission(); } catch (e) {}
+  }
+  agendaAviso();
+  pintaHoje();
+}
+function agendaAviso() {
+  clearInterval(AVISO);
+  if (!avisoLigado()) return;
+  AVISO = setInterval(() => {
+    if (iso(new Date()) !== HOJE_REAL) return;
+    const reg = dia(HOJE_REAL), falta = coposDevidos() - reg.agua;
+    if (falta <= 0) return;
+    let ok = false;
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        new Notification("💧 Água", { body: "Você está " + falta + (falta > 1 ? " copos" : " copo") + " atrás da meta de hoje.", tag: "agua" });
+        ok = true;
+      }
+    } catch (e) {}
+    if (!ok && $("#t-hoje").classList.contains("on")) pintaHoje();
+  }, 15 * 60 * 1000);
+}
+
+function linhaCheck(obj, k, titulo, sub, extra) {
+  const it = el("div", "item" + (obj[k] ? " done" : ""));
+  it.innerHTML = '<div class="box">✓</div><div class="itxt"><div class="ttl">' + esc(titulo) + '</div>' +
+    (sub ? '<div class="det">' + esc(sub) + '</div>' : "") + (extra || "");
+  it.addEventListener("click", () => { obj[k] = !obj[k]; salvar(); pintaHoje(); });
+  return it;
+}
+function campo(reg, k, label, ph, modo) {
+  const f = el("div", "fld");
+  f.innerHTML = '<label>' + label + '</label><input type="text" inputmode="' + modo + '" placeholder="' + ph + '">';
+  const i = $("input", f);
+  i.value = reg[k] != null ? String(reg[k]).replace(".", ",") : "";
+  i.addEventListener("input", () => { const v = num(i.value); if (v === null) delete reg[k]; else reg[k] = v; salvar(true); });
+  i.addEventListener("blur", () => { salvar(); pintaProg(); });
+  return f;
+}
+
+/* ============ aba TREINO ============ */
+function pintaTreino() {
+  const box = $("#t-treino"); box.innerHTML = "";
+  const ag = PLANO.agenda[deIso(atual).getDay()];
+  if (!treinoSel) treinoSel = ag.musc || "A";
+  const segs = el("div", "segs");
+  ["A", "B", "C"].forEach(k => {
+    const t = PLANO.treinos[k];
+    const s = el("div", "seg" + (treinoSel === k ? " on" : ""), "<b>" + k + "</b><span>" + t.dia + "</span>");
+    s.addEventListener("click", () => { treinoSel = k; pintaTreino(); });
+    segs.appendChild(s);
+  });
+  box.appendChild(segs);
+
+  const tr = PLANO.treinos[treinoSel], reg = dia(atual);
+  if (!reg.tr[treinoSel]) reg.tr[treinoSel] = {};
+  const dados = reg.tr[treinoSel];
+
+  const head = el("div", "card");
+  head.style.borderColor = tr.cor;
+  head.innerHTML = '<div style="display:flex;align-items:center;gap:9px"><span style="width:11px;height:11px;border-radius:99px;background:' + tr.cor + '"></span>' +
+    '<div><div style="font-size:17px;font-weight:700">' + esc(tr.nome) + '</div>' +
+    '<div style="font-size:12.5px;color:var(--text-secondary)">' + esc(tr.sub) + '</div></div></div>' +
+    (ag.musc === treinoSel ? "" : '<div class="blk" style="margin-top:11px">Hoje não é o dia deste treino — você está só consultando. O registro de carga vale para o dia aberto no topo.</div>');
+  box.appendChild(head);
+
+  const cx = el("div", "card");
+  cx.appendChild(el("h2", null, "Exercícios"));
+  tr.exercicios.forEach(e => {
+    const dd = dados[e.id] || {};
+    const wrap = el("div", "ex" + (dd.open ? " open" : ""));
+    const pesado = e.tag === "PESADO";
+    wrap.innerHTML =
+      '<div class="exhead"><div class="box' + (dd.feito ? "" : "") + '" style="' + (dd.feito ? "background:var(--ok);border-color:var(--ok);color:#fff" : "") + '">✓</div>' +
+      '<div class="exname"><b>' + esc(e.nome) + '</b><div class="exmeta">' + e.s + ' séries × ' + e.r + ' reps</div>' +
+      '<span class="tag ' + (pesado ? "pesado" : "biset") + '">' + esc(e.tag) + '</span></div><div class="chev">▾</div></div>' +
+      '<div class="exbody"><div class="loads"></div>' +
+      '<div class="dica" style="margin-top:8px">' + esc(e.nota) + '</div><div class="last"></div></div>';
+
+    $(".box", wrap).addEventListener("click", ev => {
+      ev.stopPropagation();
+      dd.feito = !dd.feito; dados[e.id] = dd; salvar(); pintaTreino();
+    });
+    $(".exname", wrap).addEventListener("click", () => { dd.open = !dd.open; dados[e.id] = dd; salvar(true); pintaTreino(); });
+    $(".chev", wrap).addEventListener("click", () => { dd.open = !dd.open; dados[e.id] = dd; salvar(true); pintaTreino(); });
+
+    const loads = $(".loads", wrap);
+    [["carga", "Carga (kg)", "decimal"], ["reps", "Reps feitas", "numeric"]].forEach(([k, lb, m]) => {
+      const f = el("div", "fld");
+      f.innerHTML = '<label>' + lb + '</label><input type="text" inputmode="' + m + '">';
+      const i = $("input", f);
+      i.value = dd[k] != null ? String(dd[k]).replace(".", ",") : "";
+      i.addEventListener("input", () => { const v = num(i.value); if (v === null) delete dd[k]; else dd[k] = v; dados[e.id] = dd; salvar(true); });
+      i.addEventListener("blur", () => salvar());
+      loads.appendChild(f);
+    });
+    const ant = ultimaCarga(treinoSel, e.id, atual);
+    if (ant) $(".last", wrap).textContent = "última vez (" + ant.quando + "): " + String(ant.carga).replace(".", ",") + " kg" + (ant.reps ? " × " + ant.reps : "");
+    cx.appendChild(wrap);
+  });
+  box.appendChild(cx);
+
+  const cb = el("div", "card");
+  cb.innerHTML = '<h2>Bloco core · 8 min, 2 voltas</h2><div class="blk"><ul>' +
+    tr.core.map(c => "<li>" + esc(c) + "</li>").join("") + '</ul></div>' +
+    '<div class="blk" style="margin-top:10px"><b>🔥 Finisher metabólico</b>' + esc(tr.finisher) + '</div>' +
+    '<div class="blk alerta" style="margin-top:10px"><b>⚠️ Atenção</b>' + esc(tr.alerta) + '</div>' +
+    '<div class="blk" style="margin-top:10px"><b>Progressão</b>Completou todas as reps com técnica boa? Suba 2,5 kg na próxima semana. ' +
+    'Em déficit, manter a carga já é vitória.</div>';
+  box.appendChild(cb);
+}
+function ultimaCarga(tk, ex, antesDe) {
+  const ds = Object.keys(carregar().dias).filter(k => k < antesDe).sort().reverse();
+  for (const k of ds) {
+    const v = ((carregar().dias[k].tr || {})[tk] || {})[ex];
+    if (v && v.carga != null) {
+      const d = deIso(k);
+      return { carga: v.carga, reps: v.reps, quando: d.getDate() + "/" + String(d.getMonth() + 1).padStart(2, "0") };
+    }
+  }
+  return null;
+}
+
+/* ============ aba PROGRESSO ============ */
+function serie(campo) {
+  return Object.keys(carregar().dias).filter(k => k >= PLANO.inicio && k <= PLANO.fim)
+    .filter(k => carregar().dias[k][campo] != null).sort()
+    .map(k => ({ x: difDias(PLANO.inicio, k), v: carregar().dias[k][campo], iso: k }));
+}
+function pintaProg() {
+  const box = $("#t-prog"); box.innerHTML = "";
+  const pesos = serie("peso"), cints = serie("cintura");
+
+  /* estatísticas */
+  const cs = el("div", "card");
+  cs.appendChild(el("h2", null, "Onde você está"));
+  const st = el("div", "stats");
+  const dp = pesos.length > 1 ? pesos[pesos.length - 1].v - pesos[0].v : null;
+  const dc = cints.length > 1 ? cints[cints.length - 1].v - cints[0].v : null;
+  st.appendChild(bloco("Peso atual", pesos.length ? fmt(pesos[pesos.length - 1].v) + " kg" : "—",
+    dp !== null ? (dp <= 0 ? "▼ " : "▲ ") + fmt(Math.abs(dp)) + " kg desde o início" : "registre o peso na aba Hoje"));
+  st.appendChild(bloco("Cintura", cints.length ? fmt(cints[cints.length - 1].v) + " cm" : "—",
+    dc !== null ? (dc <= 0 ? "▼ " : "▲ ") + fmt(Math.abs(dc)) + " cm desde o início" : "meça toda segunda"));
+  const ad = adesao();
+  st.appendChild(bloco("Dieta em dia", ad.dieta + "%", ad.n + " dias registrados"));
+  st.appendChild(bloco("Treinos feitos", ad.treino + "%", "acima de 85% já entrega o resultado"));
+  cs.appendChild(st);
+  box.appendChild(cs);
+
+  /* gráficos */
+  box.appendChild(grafico("Peso (kg)", pesos, "var(--series-1)", "kg",
+    "Registre o peso de manhã, em jejum. Um dia isolado não significa nada — olhe a linha."));
+  box.appendChild(grafico("Cintura (cm)", cints, "var(--series-2)", "cm",
+    "O número que mais importa para a praia. Meça às segundas, na altura do umbigo."));
+
+  /* médias semanais */
+  const cw = el("div", "card");
+  cw.appendChild(el("h2", null, "Médias por semana"));
+  const tb = el("table", "tb");
+  tb.innerHTML = "<thead><tr><th>Semana</th><th>Peso</th><th>Cintura</th><th>Dieta</th><th>Água</th></tr></thead>";
+  const tbody = el("tbody");
+  let algum = false;
+  PLANO.fases.forEach(f => {
+    const ks = Object.keys(carregar().dias).filter(k => k >= f.ini && k <= f.fim);
+    const md = c => { const v = ks.map(k => carregar().dias[k][c]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const dias = difDias(f.ini, f.fim) + 1;
+    const nd = ks.filter(k => cheiaDieta(k)).length;
+    const na = ks.filter(k => (carregar().dias[k].agua || 0) >= 8).length;
+    const p = md("peso"), c = md("cintura");
+    if (p || c || nd || na) algum = true;
+    const tr = el("tr");
+    tr.innerHTML = "<td>" + f.n + " · " + esc(f.nome.replace(" 🏖️", "")) + "</td><td>" + (p ? fmt(p) : "—") +
+      "</td><td>" + (c ? fmt(c) : "—") + "</td><td>" + nd + "/" + dias + "</td><td>" + na + "/" + dias + "</td>";
+    tbody.appendChild(tr);
+  });
+  tb.appendChild(tbody);
+  cw.appendChild(tb);
+  if (!algum) cw.appendChild(el("div", "hint", "A tabela preenche sozinha conforme você registra os dias."));
+  box.appendChild(cw);
+
+  /* fotos */
+  const cf = el("div", "card");
+  cf.innerHTML = '<h2>Fotos de comparação</h2><div class="det" style="font-size:14px">' +
+    'Tire de frente, de lado e de costas em <b>17/ago</b>, <b>31/ago</b> e <b>10/set</b> — mesma roupa, mesma luz, de manhã em jejum. ' +
+    'A balança mente por causa de água e do ciclo menstrual; a foto não.</div>' +
+    '<div class="blk" style="margin-top:10px">Guarde as fotos num álbum do celular. Em 25 dias elas vão mostrar mais diferença que o número da balança.</div>';
+  box.appendChild(cf);
+}
+function fmt(v) { return (Math.round(v * 10) / 10).toFixed(1).replace(".", ","); }
+function bloco(k, v, n) {
+  return el("div", "stat", '<div class="k">' + k + '</div><div class="v">' + v + '</div><div class="n">' + n + "</div>");
+}
+function cheiaDieta(k) {
+  const r = carregar().dias[k]; if (!r) return false;
+  const t = tipoDia(deIso(k)); const refs = PLANO.refeicoes[t];
+  return refs.filter(x => r.ref && r.ref[x.id]).length >= refs.length - 1;
+}
+function adesao() {
+  const ks = Object.keys(carregar().dias).filter(k => k >= PLANO.inicio && k <= HOJE_REAL);
+  const n = Math.max(1, difDias(PLANO.inicio, (HOJE_REAL > PLANO.fim ? PLANO.fim : HOJE_REAL)) + 1);
+  const d = ks.filter(cheiaDieta).length;
+  const t = ks.filter(k => { const r = carregar().dias[k].treino || {}; return r.manha || r.musc || r.cam; }).length;
+  return { dieta: Math.round(d / n * 100), treino: Math.round(t / n * 100), n: ks.length };
+}
+
+/* gráfico de linha — uma série, rótulo direto no último ponto, toque mostra o valor */
+function grafico(titulo, dados, cor, un, ajuda) {
+  const c = el("div", "card");
+  c.appendChild(el("h2", null, titulo));
+  if (dados.length < 2) {
+    c.appendChild(el("div", "empty", dados.length === 1
+      ? "Só um registro até agora. Com dois a linha aparece."
+      : "Sem registros ainda — anote na aba Hoje."));
+    c.appendChild(el("div", "hint", ajuda));
+    return c;
+  }
+  const W = 320, H = 150, ML = 34, MR = 40, MT = 14, MB = 22;
+  const xs = dados.map(d => d.x), vs = dados.map(d => d.v);
+  const x0 = 0, x1 = difDias(PLANO.inicio, PLANO.fim);
+  let vmin = Math.min(...vs), vmax = Math.max(...vs);
+  const pad = Math.max((vmax - vmin) * 0.25, 0.5);
+  vmin -= pad; vmax += pad;
+  const px = x => ML + (x - x0) / (x1 - x0) * (W - ML - MR);
+  const py = v => MT + (vmax - v) / (vmax - vmin) * (H - MT - MB);
+  const pts = dados.map(d => [px(d.x), py(d.v)]);
+  const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  let grid = "", ticks = "";
+  for (let i = 0; i <= 2; i++) {
+    const v = vmin + (vmax - vmin) * i / 2, y = py(v);
+    grid += '<line x1="' + ML + '" y1="' + y.toFixed(1) + '" x2="' + (W - MR) + '" y2="' + y.toFixed(1) + '" stroke="var(--line)" stroke-width="1"/>';
+    ticks += '<text x="' + (ML - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="9" fill="var(--text-muted)">' + fmt(v) + "</text>";
+  }
+  const dots = pts.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4" fill="' + cor + '" stroke="var(--surface-1)" stroke-width="2"/>').join("");
+  const ult = pts[pts.length - 1];
+  const wrap = el("div", "chartwrap");
+  wrap.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(titulo) + '">' + grid +
+    '<path d="' + path + '" fill="none" stroke="' + cor + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    dots + ticks +
+    '<text x="' + Math.min(W - 2, ult[0] + 8) + '" y="' + (ult[1] + 3.5).toFixed(1) + '" font-size="11" font-weight="700" fill="var(--text-primary)">' + fmt(vs[vs.length - 1]) + "</text>" +
+    '<text x="' + ML + '" y="' + (H - 5) + '" font-size="9" fill="var(--text-muted)">17/ago</text>' +
+    '<text x="' + (W - MR) + '" y="' + (H - 5) + '" text-anchor="end" font-size="9" fill="var(--text-muted)">10/set</text>' +
+    '<line id="ch" x1="0" y1="' + MT + '" x2="0" y2="' + (H - MB) + '" stroke="var(--text-muted)" stroke-width="1" opacity="0"/></svg>' +
+    '<div class="tip"></div>';
+  const svg = $("svg", wrap), tip = $(".tip", wrap), ch = $("#ch", wrap);
+  function mostra(ev) {
+    const r = svg.getBoundingClientRect();
+    const cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
+    let melhor = 0, dist = 1e9;
+    pts.forEach((p, i) => { const dd = Math.abs(p[0] - cx); if (dd < dist) { dist = dd; melhor = i; } });
+    const p = pts[melhor], d = dados[melhor], dt = deIso(d.iso);
+    ch.setAttribute("x1", p[0]); ch.setAttribute("x2", p[0]); ch.setAttribute("opacity", "0.5");
+    tip.textContent = dt.getDate() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + " · " + fmt(d.v) + " " + un;
+    tip.classList.add("on");
+    tip.style.left = Math.max(2, Math.min(r.width - 110, p[0] / W * r.width - 45)) + "px";
+    tip.style.top = Math.max(0, p[1] / H * r.height - 34) + "px";
+  }
+  function some() { tip.classList.remove("on"); ch.setAttribute("opacity", "0"); }
+  svg.addEventListener("touchstart", mostra, { passive: true });
+  svg.addEventListener("touchmove", mostra, { passive: true });
+  svg.addEventListener("touchend", some);
+  svg.addEventListener("mousemove", mostra);
+  svg.addEventListener("mouseleave", some);
+  c.appendChild(wrap);
+  c.appendChild(el("div", "hint", ajuda));
+
+  const btn = el("button", "toggle", "ver os números");
+  const tabela = el("div");
+  tabela.style.display = "none";
+  const t = el("table", "tb");
+  t.innerHTML = "<thead><tr><th>Data</th><th>" + esc(titulo) + "</th></tr></thead><tbody>" +
+    dados.map(d => { const dt = deIso(d.iso); return "<tr><td>" + dt.getDate() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "</td><td>" + fmt(d.v) + "</td></tr>"; }).join("") +
+    "</tbody>";
+  tabela.appendChild(t);
+  btn.addEventListener("click", () => {
+    const on = tabela.style.display === "none";
+    tabela.style.display = on ? "block" : "none";
+    btn.textContent = on ? "esconder os números" : "ver os números";
+  });
+  c.appendChild(btn); c.appendChild(tabela);
+  return c;
+}
+
+/* ============ aba GUIA ============ */
+function pintaGuia() {
+  const box = $("#t-guia");
+  if (box.dataset.pronto) return;
+  box.dataset.pronto = "1";
+  PLANO.guia.forEach((g, i) => {
+    const a = el("div", "acc");
+    a.innerHTML = "<button>" + esc(g.t) + "<span>▾</span></button><div><ul>" +
+      g.itens.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>";
+    $("button", a).addEventListener("click", () => a.classList.toggle("open"));
+    box.appendChild(a);
+  });
+  const c = el("div", "card");
+  c.innerHTML = "<h2>Seus dados</h2><div class='det'>Tudo fica salvo só neste celular, sem conta e sem internet. " +
+    "Se você limpar os dados do navegador, o histórico vai junto.</div>";
+  const row = el("div", "fabrow");
+  const b1 = el("button", null, "📋 Copiar backup");
+  b1.addEventListener("click", async () => {
+    const txt = JSON.stringify(carregar());
+    try { await navigator.clipboard.writeText(txt); alert("Backup copiado! Cole num e-mail ou bloco de notas para guardar."); }
+    catch (e) { prompt("Copie este texto e guarde:", txt); }
+  });
+  const b2 = el("button", null, "♻️ Restaurar backup");
+  b2.addEventListener("click", () => {
+    const t = prompt("Cole aqui o backup que você guardou:");
+    if (!t) return;
+    try { const o = JSON.parse(t); if (!o.dias) throw 0; MEM = o; salvar(); pintaTudo(); alert("Backup restaurado."); }
+    catch (e) { alert("Não consegui ler esse texto. Confira se copiou o backup inteiro."); }
+  });
+  row.appendChild(b1); row.appendChild(b2);
+  c.appendChild(row);
+  const b3 = el("button", null, "🗑️ Apagar tudo e recomeçar");
+  b3.style.marginTop = "9px"; b3.style.width = "100%";
+  b3.style.padding = "13px"; b3.style.borderRadius = "12px";
+  b3.style.border = "1px solid rgba(230,103,103,.4)";
+  b3.style.background = "rgba(230,103,103,.1)"; b3.style.color = "#f2b0b0";
+  b3.addEventListener("click", () => {
+    if (confirm("Apagar todos os registros? Não dá para desfazer.")) { MEM = { dias: {} }; salvar(); pintaTudo(); }
+  });
+  c.appendChild(b3);
+  box.appendChild(c);
+
+  const inst = el("div", "card");
+  inst.innerHTML = "<h2>Deixar como app no celular</h2><div class='det' style='font-size:13.5px'>" +
+    "<b>iPhone:</b> abra este arquivo no Safari → botão compartilhar → <i>Adicionar à Tela de Início</i>.<br><br>" +
+    "<b>Android:</b> abra no Chrome → menu ⋮ → <i>Adicionar à tela inicial</i>.<br><br>" +
+    "Depois é só tocar no ícone 🏖️. Funciona sem internet.</div>";
+  box.appendChild(inst);
+}
+
+/* ============ navegação ============ */
+function pintaTudo() { pintaHeader(); pintaHoje(); pintaTreino(); pintaProg(); }
+document.querySelectorAll("nav button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    document.querySelectorAll(".tabpane").forEach(p => p.classList.remove("on"));
+    $("#t-" + b.dataset.tab).classList.add("on");
+    if (b.dataset.tab === "guia") pintaGuia();
+    if (b.dataset.tab === "prog") pintaProg();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+function anda(n) {
+  const d = deIso(atual); d.setDate(d.getDate() + n);
+  const s = iso(d);
+  if (s < PLANO.inicio || s > PLANO.fim) return;
+  atual = s; treinoSel = PLANO.agenda[d.getDay()].musc || treinoSel;
+  pintaHeader(); pintaHoje(); pintaTreino();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("#prev").addEventListener("click", () => anda(-1));
+$("#next").addEventListener("click", () => anda(1));
+try {
+  carregar();
+  pintaTudo();
+  agendaAviso();
+  const fb = document.getElementById("semjs");
+  if (fb) fb.parentNode.removeChild(fb);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && $("#t-hoje").classList.contains("on")) { pintaHeader(); pintaHoje(); }
+  });
+} catch (e) {
+  const m = document.getElementById("errmsg");
+  if (m) m.textContent = "Detalhe técnico: " + (e && e.message ? e.message : e);
+}
+
+</script>
+</body>
+</html>
